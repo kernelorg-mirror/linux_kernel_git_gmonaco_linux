@@ -178,8 +178,7 @@ static void handle_sched_switch(void *data, bool preempt,
 				      sched_switch_in_nomiss);
 	else {
 		handle_server_switch(next, cpu, DL_SERVER_FAIR);
-		if (IS_ENABLED(CONFIG_SCHED_CLASS_EXT))
-			handle_server_switch(next, cpu, DL_SERVER_EXT);
+		handle_server_switch(next, cpu, DL_SERVER_EXT);
 	}
 }
 

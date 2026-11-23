@@ -131,7 +131,7 @@ static inline int extract_params(struct pt_regs *regs, long id, pid_t *pid_out)
 #ifdef RV_MON_TYPE
 
 /*
- * get_fair_server - get the fair server associated to a task
+ * get_server - get the server associated to a task
  *
  * If the task is a boosted task, the server is available in the task_struct,
  * otherwise grab the dl entity saved for the CPU where the task is enqueued.
@@ -139,11 +139,13 @@ static inline int extract_params(struct pt_regs *regs, long id, pid_t *pid_out)
  */
 static inline struct sched_dl_entity *get_server(struct task_struct *tsk, u8 type)
 {
+	if (!is_server_type(type))
+		return NULL;
 	if (tsk->dl_server && get_server_type(tsk) == type)
 		return tsk->dl_server;
 	if (type == DL_SERVER_FAIR)
 		return da_get_target_by_id(fair_server_id(task_cpu(tsk)));
-	if (type == DL_SERVER_EXT)
+	if (IS_ENABLED(CONFIG_SCHED_CLASS_EXT) && type == DL_SERVER_EXT)
 		return da_get_target_by_id(ext_server_id(task_cpu(tsk)));
 	return NULL;
 }
